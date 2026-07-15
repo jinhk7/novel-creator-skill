@@ -15,6 +15,15 @@ bash scripts/install-portable-skill.sh --tool codex --force
 ```
 默认安装到：`~/.codex/skills/novel-claude-ai`
 
+安装脚本还会安装三个同级的 Codex 原生入口：
+- `~/.codex/skills/novel-start`（界面显示“一键开书”）
+- `~/.codex/skills/novel-continue`（界面显示“继续写”）
+- `~/.codex/skills/novel-repair`（界面显示“修复本章”）
+
+显式调用使用 `$novel-start`、`$novel-continue`、`$novel-repair`。`/一键开书` 等名称是工作流标签，不是 Codex 内建斜杠命令。
+
+不要把源码仓库本身克隆到 `~/.codex/skills/`，否则源码根 Skill 与安装产物会被重复扫描。源码应放在普通开发目录中。
+
 ## 2. Claude Code
 ```bash
 bash scripts/install-portable-skill.sh --tool claude-code --force
@@ -49,6 +58,7 @@ bash scripts/install-portable-skill.sh --tool <tool> --dest <目标目录> --for
 - `SKILL.md`
 - `novel-creator.md`
 - `novel-creator.json`
+- `agents/openai.yaml`（Codex UI 元数据）
 - 对应工具入口文件（如 `CLAUDE.md` / `GEMINI.md` / `OPENCODE.md` / `ANTIGRAVITY.md`）
 - `TOOL_COMPAT.json`
 

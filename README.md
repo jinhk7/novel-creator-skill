@@ -385,9 +385,24 @@ bash scripts/install-portable-skill.sh --tool claude-code --force
 | Gemini CLI | `bash scripts/install-portable-skill.sh --tool gemini-cli --force` |
 | Antigravity | `bash scripts/install-portable-skill.sh --tool antigravity --force` |
 
+### Codex 调用说明
+
+Codex 不会因为 `SKILL.md` 中出现 `/一键开书` 等文本就注册自定义内建斜杠命令。安装脚本会额外安装三个 Codex 原生入口 Skill：
+
+| 界面显示名 | 显式调用 | 对应工作流 |
+|-----------|---------|-----------|
+| 一键开书 | `$novel-start` | `/一键开书` |
+| 继续写 | `$novel-continue` | `/继续写` |
+| 修复本章 | `$novel-repair` | `/修复本章` |
+
+总控入口为 `$novel-claude-ai`。安装后如果入口未刷新，请新建任务或重启 Codex。
+
+> 不要把源码仓库克隆到 `~/.codex/skills/`。Codex 会同时扫描源码根目录和安装产物，造成同名 Skill 重复。请在普通源码目录中克隆仓库，再运行安装脚本；只有脚本产物应位于 `~/.codex/skills/`。
+
 ### 安装验证
 
-安装后在对话中输入 `/一键开书`，如果系统识别命令并提示参数，说明安装成功。
+- Codex：在技能选择器中选择“一键开书”，或输入 `$novel-start`；系统应先要求确认五项开书要素。
+- 其他支持自定义命令的工具：输入 `/一键开书`，系统应识别工作流并提示参数。
 
 ### 手动安装
 
@@ -398,10 +413,13 @@ bash scripts/install-portable-skill.sh --tool claude-code --force
    - `templates/`
    - `references/`
    - `scripts/`
+   - `agents/`（如存在）
 
 2. Claude Code 额外需要复制 `.claude/agents/` 中的Agent定义文件。
 
-3. 安装目录命名建议：`novel-claude-ai`
+3. Codex 额外需要把 `codex-entry-skills/` 下的三个目录复制到 `~/.codex/skills/`，与 `novel-claude-ai` 同级。
+
+4. 安装目录命名建议：`novel-claude-ai`；Codex 必须使用此目录名，以便三个入口定位总控 Skill。
 
 ---
 

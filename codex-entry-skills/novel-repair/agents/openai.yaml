@@ -1,0 +1,4 @@
+interface:
+  display_name: "修复本章"
+  short_description: "诊断章节门禁失败原因并按最短路径修复正文、状态与校验产物"
+  default_prompt: "Use $novel-repair to repair the current novel chapter after a gate failure."

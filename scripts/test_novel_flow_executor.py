@@ -43,10 +43,28 @@ class TestNovelFlowExecutor(unittest.TestCase):
             "悬疑",
             "--idea",
             "主角在旧港区发现失踪名单",
+            "--target-audience",
+            "18-35岁悬疑读者",
+            "--writing-style",
+            "克制紧张",
+            "--core-taboo",
+            "不写猎奇虐杀",
+            "--automation-level",
+            "半自动",
+            "--target-words",
+            "120000",
         ])
         self.assertTrue(payload.get("ok"))
+        self.assertIn("$novel-continue", payload.get("next_step", ""))
+        self.assertIn("/继续写", payload.get("next_step", ""))
         self.assertTrue((self.tmpdir / "00_memory" / "novel_plan.md").exists())
         self.assertTrue((self.tmpdir / "03_manuscript" / "第1章-开篇待写.md").exists())
+        seed = (self.tmpdir / "00_memory" / "idea_seed.md").read_text(encoding="utf-8")
+        self.assertIn("目标读者：18-35岁悬疑读者", seed)
+        self.assertIn("写作风格：克制紧张", seed)
+        self.assertIn("核心禁区：不写猎奇虐杀", seed)
+        self.assertIn("自动化等级：半自动", seed)
+        self.assertIn("目标规模：120000 字", seed)
 
     def test_continue_write_auto_draft_and_gate(self):
         run_cmd([

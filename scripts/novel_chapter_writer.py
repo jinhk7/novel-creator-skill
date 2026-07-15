@@ -1416,7 +1416,7 @@ def main():
         print("\n[下一步建议]")
         print("1. 审阅生成的内容，必要时进行人工修改")
         print("2. 执行 /更新记忆 确保记忆文件同步")
-        print("3. 执行 /继续写 进入下一章")
+        print("3. 进入下一章：Codex 使用 $novel-continue，其他工具执行 /继续写")
         
     except Exception as e:
         print(f"\n[错误] 生成内容失败: {e}")

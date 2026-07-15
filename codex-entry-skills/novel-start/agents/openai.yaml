@@ -1,0 +1,4 @@
+interface:
+  display_name: "一键开书"
+  short_description: "确认创作五要素并初始化完整的中文长篇小说项目与首章准备流程"
+  default_prompt: "Use $novel-start to initialize a new Chinese long-form novel project."

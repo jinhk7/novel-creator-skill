@@ -1842,7 +1842,7 @@ def continue_write(args: argparse.Namespace) -> Dict[str, object]:
             "project_root": str(project_root),
             "error": "another_run_in_progress",
             "lock_holder": lock_holder,
-            "next_step": "检测到另一个 /继续写 正在执行，请稍后重试或清理过期锁。",
+            "next_step": "检测到另一个“继续写”工作流正在执行，请稍后重试或清理过期锁；Codex 使用 $novel-continue，其他工具执行 /继续写。",
         }
 
     started_at = time.time()
@@ -2321,7 +2321,7 @@ def continue_write(args: argparse.Namespace) -> Dict[str, object]:
         }
 
         if draft_mode and not args.auto_draft:
-            result["next_step"] = "章节仍是占位草稿，请补全正文后再次执行 /继续写，或启用 --auto-draft。"
+            result["next_step"] = "章节仍是占位草稿，请补全正文后再次继续；Codex 使用 $novel-continue，其他工具执行 /继续写，或启用 --auto-draft。"
         elif draft_mode:
             result["next_step"] = "已尝试自动成稿但仍检测到占位标记，请手动补全正文后再执行。"
         elif fallback_applied and llm_error_msg:
@@ -2329,7 +2329,7 @@ def continue_write(args: argparse.Namespace) -> Dict[str, object]:
         elif gate_passed_final:
             result["next_step"] = "章节已通过门禁，可进入下一章。"
         else:
-            result["next_step"] = "章节未通过门禁，已生成 repair_plan.md。请执行 /修复本章。"
+            result["next_step"] = "章节未通过门禁，已生成 repair_plan.md。Codex 使用 $novel-repair，其他工具执行 /修复本章。"
 
         metrics_summary = update_flow_metrics(project_root, {
             "ts": dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -2419,11 +2419,13 @@ def one_click(args: argparse.Namespace) -> Dict[str, object]:
         if outline_anchors_file.exists():
             files["changed"].append(str(outline_anchors_file))
 
-    # 将开书前五要素确认信息写入 idea_seed.md（目标读者/写作风格/核心禁区）
+    # 将开书前五要素确认信息写入 idea_seed.md。
     confirmation_items = [
         ("目标读者", getattr(args, "target_audience", "")),
         ("写作风格", getattr(args, "writing_style", "")),
         ("核心禁区", getattr(args, "core_taboo", "")),
+        ("自动化等级", getattr(args, "automation_level", "")),
+        ("目标规模", f"{int(getattr(args, 'target_words', 0) or 0)} 字"),
     ]
     confirmation_lines = [
         f"- {label}：{val}" for label, val in confirmation_items if str(val or "").strip()
@@ -2443,7 +2445,7 @@ def one_click(args: argparse.Namespace) -> Dict[str, object]:
         "created_or_updated_files": files["changed"],
         "skipped_files": files["skipped"],
         "index_result": b_payload if b_payload is not None else {"stdout": b_out, "stderr": b_err},
-        "next_step": "/继续写",
+        "next_step": "Codex 使用 $novel-continue；其他工具执行 /继续写。",
     }
 
 
@@ -2559,7 +2561,7 @@ def cmd_revise_outline(args: argparse.Namespace) -> Dict[str, object]:
             "## 下一步",
             "- 请核对上方卷数/总章数是否与新大纲一致。",
             "- 如不一致，请修正 novel_plan.md 后再次执行 /改纲续写。",
-            "- 确认无误后，执行 /继续写 从新剧情方向推进。",
+            "- 确认无误后从新剧情方向推进：Codex 使用 $novel-continue，其他工具执行 /继续写。",
             "",
         ]
         report_written = write_text(report_file, "\n".join(report_lines))
@@ -2572,9 +2574,9 @@ def cmd_revise_outline(args: argparse.Namespace) -> Dict[str, object]:
             else "report_write_failed"
         )
         next_step = (
-            "改纲完成：锚点已重算、图谱已标记、索引已重建。请执行 /继续写 从新方向推进。"
+            "改纲完成：锚点已重算、图谱已标记、索引已重建。Codex 使用 $novel-continue，其他工具执行 /继续写。"
             if (anchors_recalculated and cascade_ok and rag_rebuilt)
-            else "改纲流程部分完成，请查看 revise_outline_report.md 确认失败步骤后再执行 /继续写。"
+            else "改纲流程部分完成，请查看 revise_outline_report.md；确认失败步骤后，Codex 使用 $novel-continue，其他工具执行 /继续写。"
         )
 
         return {
@@ -2691,7 +2693,7 @@ def cmd_brainstorm(args: argparse.Namespace) -> Dict[str, object]:
         "collect_result": c_payload,
         "generate_result": g_payload,
         "generated_files": g_payload.get("generated_files", []),
-        "next_step": "脑洞种子已生成。请审核 idea_seed.md，然后执行 /一键开书 正式开始写作。",
+        "next_step": "脑洞种子已生成。请审核 idea_seed.md；Codex 使用 $novel-start，其他工具执行 /一键开书。",
     }
 
 
@@ -2713,6 +2715,12 @@ def parse_args() -> argparse.Namespace:
     p_one.add_argument("--target-audience", default="", help="目标读者群体（如：18-35岁起点男频读者）")
     p_one.add_argument("--writing-style", default="", help="写作风格（如：爽文快节奏/文艺慢叙事）")
     p_one.add_argument("--core-taboo", default="", help="核心禁区（如：不写血腥/不写恋童）")
+    p_one.add_argument(
+        "--automation-level",
+        choices=["手动", "半自动", "全自动"],
+        default="手动",
+        help="自动化等级：手动（每章确认）/半自动（每10章确认）/全自动",
+    )
     p_one.add_argument("--overwrite", action="store_true")
     p_one.add_argument("--emit-json")
 

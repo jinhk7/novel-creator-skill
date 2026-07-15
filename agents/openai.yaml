@@ -1,0 +1,4 @@
+interface:
+  display_name: "Novel Claude AI · 小说创作总控"
+  short_description: "规划、开书、续写、修复以及中文长篇小说的一致性质量管理工作流"
+  default_prompt: "Use $novel-claude-ai to plan, initialize, continue, or repair a Chinese long-form novel project."

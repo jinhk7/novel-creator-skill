@@ -49,8 +49,8 @@ if [[ -z "$TOOL" ]]; then
   exit 2
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+SRC_DIR="$(cd "$SCRIPT_DIR/.." && pwd -P)"
 
 default_dest() {
   case "$1" in
@@ -91,6 +91,11 @@ if [[ -z "$DEST" ]]; then
   DEST="$(default_dest "$TOOL")"
 fi
 
+if [[ "$TOOL" == "codex" && "$(basename "$DEST")" != "novel-claude-ai" ]]; then
+  echo "Codex 安装目录名必须为 novel-claude-ai，以保证入口 Skill 能定位总控目录：$DEST" >&2
+  exit 5
+fi
+
 if [[ -e "$DEST" && "$FORCE" != "1" ]]; then
   echo "目标目录已存在：$DEST" >&2
   echo "如需覆盖请追加 --force" >&2
@@ -98,6 +103,11 @@ if [[ -e "$DEST" && "$FORCE" != "1" ]]; then
 fi
 
 if [[ -e "$DEST" && "$FORCE" == "1" ]]; then
+  resolved_dest="$(cd "$DEST" 2>/dev/null && pwd -P || true)"
+  if [[ -n "$resolved_dest" && "$resolved_dest" == "$SRC_DIR" ]]; then
+    echo "拒绝从已安装目录覆盖自身。请在独立的源码仓库中运行安装脚本。" >&2
+    exit 6
+  fi
   if is_protected_dest "$DEST"; then
     echo "拒绝删除危险路径: $DEST" >&2
     exit 4
@@ -116,6 +126,43 @@ copy_core() {
   cp -R "$SRC_DIR/scripts" "$DEST/"
   # 可选目录，存在时才复制
   [[ -d "$SRC_DIR/assets" ]] && cp -R "$SRC_DIR/assets" "$DEST/" || true
+  [[ -d "$SRC_DIR/agents" ]] && cp -R "$SRC_DIR/agents" "$DEST/" || true
+}
+
+install_codex_entry_skills() {
+  local entries_src="$SRC_DIR/codex-entry-skills"
+  [[ -d "$entries_src" ]] || return 0
+
+  local skills_root
+  skills_root="$(dirname "$DEST")"
+  local installed=0
+
+  for entry_src in "$entries_src"/*; do
+    [[ -d "$entry_src" && -f "$entry_src/SKILL.md" ]] || continue
+    local entry_name
+    entry_name="$(basename "$entry_src")"
+    local target="$skills_root/$entry_name"
+
+    if [[ -e "$target" ]]; then
+      if [[ "$FORCE" != "1" ]]; then
+        echo "[codex-entry] 跳过（已存在，使用 --force 覆盖）：$target"
+        continue
+      fi
+      if is_protected_dest "$target"; then
+        echo "拒绝删除危险入口路径: $target" >&2
+        exit 7
+      fi
+      rm -rf "$target"
+    fi
+
+    cp -R "$entry_src" "$target"
+    echo "[codex-entry] 已安装：$target"
+    installed=$((installed + 1))
+  done
+
+  if [[ $installed -gt 0 ]]; then
+    echo "[codex-entry] 共安装 $installed 个 Codex 原生入口到 $skills_root"
+  fi
 }
 
 # Claude Code 专属：安装 Agent 定义文件到 ~/.claude/agents/
@@ -156,8 +203,9 @@ write_entry() {
       cat > "$DEST/ENTRYPOINT.md" <<'TXT'
 # Codex 入口
 
-直接使用 `SKILL.md` 作为技能入口。
-推荐命令链路：`/新手模式 开启 -> /一键开书 -> /继续写 -> /修复本章(仅失败时)`
+总控入口：`$novel-claude-ai`。
+新手链路：`$novel-start -> $novel-continue -> $novel-repair（仅门禁失败时）`。
+桌面版显示名依次为“一键开书”“继续写”“修复本章”。文档中的 `/一键开书` 等名称是工作流标签，不是 Codex 内建斜杠命令。
 TXT
       ;;
     claude-code)
@@ -200,6 +248,16 @@ TXT
 }
 
 write_manifest() {
+  local codex_entries='[]'
+  local recommended_prewrite='["/继续写（内部已包含条件触发检索）"]'
+  local recommended_postwrite='["/继续写（内部已包含门禁与索引更新）"]'
+  local recommended_beginner_flow='["/新手模式 开启", "/一键开书", "/继续写", "/修复本章（仅失败时）"]'
+  if [[ "$TOOL" == "codex" ]]; then
+    codex_entries='["novel-start", "novel-continue", "novel-repair"]'
+    recommended_prewrite='["$novel-continue（内部已包含条件触发检索）"]'
+    recommended_postwrite='["$novel-continue（内部已包含门禁与索引更新）"]'
+    recommended_beginner_flow='["$novel-start", "$novel-continue", "$novel-repair（仅失败时）"]'
+  fi
   cat > "$DEST/TOOL_COMPAT.json" <<JSON
 {
   "tool": "$TOOL",
@@ -209,6 +267,7 @@ write_manifest() {
     "novel-creator.md",
     "novel-creator.json"
   ],
+  "codex_entry_skills": $codex_entries,
   "chapter_release_pipeline": [
     "/更新记忆",
     "/检查一致性",
@@ -216,18 +275,9 @@ write_manifest() {
     "/校稿",
     "/门禁检查"
   ],
-  "recommended_prewrite": [
-    "/继续写（内部已包含条件触发检索）"
-  ],
-  "recommended_postwrite": [
-    "/继续写（内部已包含门禁与索引更新）"
-  ],
-  "recommended_beginner_flow": [
-    "/新手模式 开启",
-    "/一键开书",
-    "/继续写",
-    "/修复本章（仅失败时）"
-  ]
+  "recommended_prewrite": $recommended_prewrite,
+  "recommended_postwrite": $recommended_postwrite,
+  "recommended_beginner_flow": $recommended_beginner_flow
 }
 JSON
 }
@@ -235,6 +285,10 @@ JSON
 copy_core
 write_entry "$TOOL"
 write_manifest
+
+if [[ "$TOOL" == "codex" ]]; then
+  install_codex_entry_skills
+fi
 
 # Claude Code 额外安装 Agent 文件
 if [[ "$TOOL" == "claude-code" ]]; then

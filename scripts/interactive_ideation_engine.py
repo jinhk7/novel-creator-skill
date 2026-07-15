@@ -389,7 +389,7 @@ def cmd_generate(args: argparse.Namespace, cfg: IdeationConfig) -> Dict[str, Any
             f"1. 审核 idea_seed.md 并修改\n"
             f"2. 让 AI 读取 plan_generation_prompt.md 并生成 novel_plan.md\n"
             f"3. 执行 story_graph_builder init 初始化知识图谱\n"
-            f"4. 执行 /一键开书 正式开始写作"
+            f"4. 正式开始写作：Codex 使用 $novel-start，其他工具执行 /一键开书"
         ),
     }
 
