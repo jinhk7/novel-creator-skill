@@ -1,0 +1,4 @@
+interface:
+  display_name: "校稿"
+  short_description: "校对并润色章节，减少机械表达和人工智能写作痕迹且不改变剧情事实"
+  default_prompt: "Use $novel-copyedit to copyedit a chapter and reduce mechanical AI-like prose."

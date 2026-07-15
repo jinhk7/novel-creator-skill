@@ -6,7 +6,7 @@ description: 初始化新的中文长篇小说项目。用户提出“一键开�
 # 一键开书
 
 1. 完整读取相邻目录 `../novel-claude-ai/SKILL.md`，严格遵守其中的 Iron Law。
-2. 读取 `../novel-claude-ai/references/user-guide.md` 中第一次开书的流程；需要参数细节时再读取 `command-playbook.md`。
+2. 读取 `../novel-claude-ai/references/user-guide.md` 中第一次开书的流程；需要参数细节时再读取 `../novel-claude-ai/references/command-playbook.md`。
 3. 把用户在入口后附带的文字视为题材、书名、剧情种子或创作要求。信息不完整时，只补齐主 Skill 要求的五项确认，不要直接生成项目。
 4. 区分两个根目录：
    - `SKILL_ROOT` 是 `../novel-claude-ai` 的绝对路径，用于访问脚本、模板和参考资料。

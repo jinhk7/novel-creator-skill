@@ -1,0 +1,4 @@
+interface:
+  display_name: "联网调研"
+  short_description: "联网调研写作所需事实资料，整理来源并补充到项目知识库"
+  default_prompt: "Use $novel-research to research factual gaps online and update the novel knowledge base."

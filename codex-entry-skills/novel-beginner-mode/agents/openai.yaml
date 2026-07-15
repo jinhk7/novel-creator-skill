@@ -1,0 +1,4 @@
+interface:
+  display_name: "新手模式"
+  short_description: "切换简化或高级交互层，并保留小说创作流程中的必要确认与质量门禁"
+  default_prompt: "Use $novel-beginner-mode to switch the current novel workflow between beginner and advanced interaction."

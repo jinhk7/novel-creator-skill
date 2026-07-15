@@ -1,0 +1,4 @@
+interface:
+  display_name: "续写"
+  short_description: "恢复现有小说项目的会话状态、当前进度和待办，再继续执行创作"
+  default_prompt: "Use $novel-resume to restore an interrupted novel session and continue from saved project state."

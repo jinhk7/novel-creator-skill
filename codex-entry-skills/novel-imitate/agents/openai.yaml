@@ -1,0 +1,4 @@
+interface:
+  display_name: "仿写"
+  short_description: "从参考文本提取写法模板与风格特征，生成原创化仿写指导与样例"
+  default_prompt: "Use $novel-imitate to derive an original writing template from reference prose."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "题材选风格"
+  short_description: "根据题材、读者和平台特征选择基线文风，并生成可执行的风格约束"
+  default_prompt: "Use $novel-select-style to choose a baseline writing style from genre and audience."

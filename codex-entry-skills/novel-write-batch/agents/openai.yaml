@@ -1,0 +1,4 @@
+interface:
+  display_name: "批量写作"
+  short_description: "按大纲连续生成多章，并逐章执行状态更新、质量检查与发布门禁"
+  default_prompt: "Use $novel-write-batch to generate multiple chapters with a full quality gate for each chapter."

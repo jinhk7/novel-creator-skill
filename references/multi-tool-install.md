@@ -15,12 +15,13 @@ bash scripts/install-portable-skill.sh --tool codex --force
 ```
 默认安装到：`~/.codex/skills/novel-claude-ai`
 
-安装脚本还会安装三个同级的 Codex 原生入口：
+安装脚本还会安装“完整命令参考”对应的 30 个同级 Codex 原生入口。新手入口包括：
 - `~/.codex/skills/novel-start`（界面显示“一键开书”）
 - `~/.codex/skills/novel-continue`（界面显示“继续写”）
 - `~/.codex/skills/novel-repair`（界面显示“修复本章”）
+- `~/.codex/skills/novel-beginner-mode`（界面显示“新手模式”）
 
-显式调用使用 `$novel-start`、`$novel-continue`、`$novel-repair`。`/一键开书` 等名称是工作流标签，不是 Codex 内建斜杠命令。
+全部映射见 `codex-command-map.md`，实际安装清单见主 Skill 目录的 `TOOL_COMPAT.json`。`/一键开书` 等名称是工作流标签，不是 Codex 内建斜杠命令。
 
 不要把源码仓库本身克隆到 `~/.codex/skills/`，否则源码根 Skill 与安装产物会被重复扫描。源码应放在普通开发目录中。
 
@@ -77,6 +78,8 @@ bash scripts/install-portable-skill.sh --tool <tool> --dest <目标目录> --for
 6. `/校稿`
 7. `/门禁检查`
 8. `/更新剧情索引`
+
+在 Codex 中，上述标签分别使用 `codex-command-map.md` 中的 `$novel-*` 入口。
 
 真实执行器（可直接在项目目录运行）：
 - `python3 scripts/novel_flow_executor.py one-click --project-root <项目目录> --title <书名> --genre <题材> --idea <剧情种子>`

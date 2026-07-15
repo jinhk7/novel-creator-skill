@@ -47,7 +47,7 @@ bash scripts/install-portable-skill.sh --tool claude-code --force
 
 ### 安装验证
 
-安装后在对话中输入 `/一键开书` 或 `/继续写`，如果系统识别命令并提示参数，说明安装成功。
+Codex 安装后，在技能选择器中选择“一键开书”或显式输入 `$novel-start`；完整 30 项映射见 `codex-command-map.md`。其他支持自定义命令的工具可输入 `/一键开书` 或 `/继续写` 验证。
 
 ### 目录结构说明
 
@@ -290,7 +290,7 @@ python3 scripts/novel_flow_executor.py continue-write \
 
 ## 6. 一键写书
 
-一键写书是 v8.0 的核心新功能，用户只需提供简介和目标字数，系统全自动完成整本书。
+一键写书是 v8.0 的自动化编排入口。用户提供简介和目标字数后，宿主 Agent 根据状态机返回的 `next_action` 逐步完成调研、开书、写作和门禁；`auto_novel_writer.py run` 单独运行只初始化或恢复状态，不会自行写完整本书。
 
 ### 基本用法
 
@@ -298,7 +298,7 @@ python3 scripts/novel_flow_executor.py continue-write \
 /一键写书 简介="现代青年穿越到唐朝成为太子，利用现代知识改革朝政" 目标字数=200万
 ```
 
-### 执行流程
+### 入口编排流程
 
 1. **解析简介** → 提取题材、核心冲突、主角目标
 2. **基础调研** → 根据题材自动联网搜索背景资料

@@ -1,0 +1,4 @@
+interface:
+  display_name: "双审"
+  short_description: "调用两个相互独立的审阅视角交叉检查章节，并汇总分歧与修改建议"
+  default_prompt: "Use $novel-dual-review to run two independent reviews and reconcile their findings."

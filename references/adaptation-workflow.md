@@ -88,7 +88,7 @@ python3 scripts/research_agent.py plan --genre <题材> --topic "<小说名称> 
 
 # 风格提取
 python3 scripts/style_fingerprint.py \
-  --project-root <目录> --style-name "<风格名>" --sample-files <样章1> <样章2>
+  <样章1> <样章2> --profile-name "<风格名>" --project-root <目录>
 ```
 
 ## 参考文档导航中的位置

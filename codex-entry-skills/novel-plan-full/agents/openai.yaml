@@ -1,0 +1,4 @@
+interface:
+  display_name: "写全篇"
+  short_description: "把模糊创意扩展为长篇小说路线图、大纲、卷章结构与执行计划"
+  default_prompt: "Use $novel-plan-full to expand a rough idea into a complete Chinese long-form novel roadmap."

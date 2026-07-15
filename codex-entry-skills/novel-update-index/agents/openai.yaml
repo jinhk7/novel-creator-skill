@@ -1,0 +1,4 @@
+interface:
+  display_name: "更新剧情索引"
+  short_description: "扫描现有章节并重建剧情检索索引、实体映射与检索上下文文件"
+  default_prompt: "Use $novel-update-index to rebuild the project plot retrieval index."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "检索记忆"
+  short_description: "按关键词搜索小说长期记忆、状态追踪器和结构化知识图谱"
+  default_prompt: "Use $novel-search-memory to search the project memory and structured story state."

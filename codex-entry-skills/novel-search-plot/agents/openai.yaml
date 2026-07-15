@@ -1,0 +1,4 @@
+interface:
+  display_name: "剧情检索"
+  short_description: "根据剧情问题从章节索引检索相关片段，并返回可追溯的上下文"
+  default_prompt: "Use $novel-search-plot to retrieve relevant chapter passages for a plot question."

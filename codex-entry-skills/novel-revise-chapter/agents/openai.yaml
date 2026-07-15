@@ -1,0 +1,4 @@
+interface:
+  display_name: "修改章节"
+  short_description: "修订指定已写章节，并级联更新受影响的记忆、索引、大纲与一致性产物"
+  default_prompt: "Use $novel-revise-chapter to revise an existing chapter and cascade all affected project state."

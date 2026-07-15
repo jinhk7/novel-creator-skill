@@ -1,0 +1,4 @@
+interface:
+  display_name: "拆书"
+  short_description: "拆解参考作品的结构、节奏、爽点、钩子与角色推进机制并形成报告"
+  default_prompt: "Use $novel-analyze-book to deconstruct a reference novel's structure, pacing, hooks, and payoffs."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "风格库检索"
+  short_description: "从项目风格库检索匹配的风格档案、样例与可复用写作约束"
+  default_prompt: "Use $novel-search-style to find reusable style profiles in the project library."

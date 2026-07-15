@@ -1,0 +1,4 @@
+interface:
+  display_name: "更新记忆"
+  short_description: "从最新章节同步角色、伏笔、时间线、剧情状态与长期记忆文件"
+  default_prompt: "Use $novel-update-memory to synchronize novel memory and state from the latest chapter."

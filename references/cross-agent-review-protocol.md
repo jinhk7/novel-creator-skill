@@ -1,6 +1,6 @@
 # 跨Agent双智能体审核协议
 
-> 状态：规划中（Phase 3 实现）
+> 状态：任务生成、轮次控制与结果记录已实现；实际调用独立审核 Agent 由宿主工具完成。
 
 ## 设计目标
 
@@ -119,19 +119,27 @@
 
 `04_editing/batch_review_ch{start}-{end}.md`
 
-## 脚本入口（规划）
+## 脚本入口
 
 ```bash
 # 逐章审核
 python3 scripts/cross_agent_reviewer.py review \
-  --project-root <目录> --chapter-file <章节文件> \
-  --reviewer codex --max-rounds 3
+  --project-root <目录> --chapter <章节号> \
+  --chapter-file <章节文件> --writer-tool codex
 
 # 批处理审核
 python3 scripts/cross_agent_reviewer.py batch-review \
-  --project-root <目录> --chapter-range 1-10 \
-  --reviewer codex
+  --project-root <目录> --chapter-start 1 --chapter-end 10 \
+  --writer-tool codex
+
+# 记录审核结论
+python3 scripts/cross_agent_reviewer.py record \
+  --project-root <目录> --chapter <章节号> --round <轮次> \
+  --verdict <passed|conditional|rewrite> \
+  --p0 "<P0问题，以|分隔>" --p1 "<P1问题>" --p2 "<P2问题>"
 
 # 查看未解决问题
 python3 scripts/cross_agent_reviewer.py unresolved --project-root <目录>
 ```
+
+`review` 和 `batch-review` 只生成审核任务与 prompt，不会自行调用外部 Agent。宿主工具必须取得独立审核结果，再用 `record` 写回；单独运行任务生成命令不等于完成双审。

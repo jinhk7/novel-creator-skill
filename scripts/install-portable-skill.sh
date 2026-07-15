@@ -165,6 +165,30 @@ install_codex_entry_skills() {
   fi
 }
 
+codex_entry_names_json() {
+  local entries_src="$SRC_DIR/codex-entry-skills"
+  local result="["
+  local separator=""
+  local entry_src=""
+  local entry_name=""
+
+  if [[ -d "$entries_src" ]]; then
+    for entry_src in "$entries_src"/*; do
+      [[ -d "$entry_src" && -f "$entry_src/SKILL.md" ]] || continue
+      entry_name="$(basename "$entry_src")"
+      if [[ ! "$entry_name" =~ ^[a-z0-9-]+$ ]]; then
+        echo "非法 Codex 入口目录名: $entry_name" >&2
+        exit 8
+      fi
+      result+="${separator}\"${entry_name}\""
+      separator=", "
+    done
+  fi
+
+  result+="]"
+  printf '%s' "$result"
+}
+
 # Claude Code 专属：安装 Agent 定义文件到 ~/.claude/agents/
 install_claude_agents() {
   local agents_src="$SRC_DIR/.claude/agents"
@@ -204,8 +228,9 @@ write_entry() {
 # Codex 入口
 
 总控入口：`$novel-claude-ai`。
-新手链路：`$novel-start -> $novel-continue -> $novel-repair（仅门禁失败时）`。
-桌面版显示名依次为“一键开书”“继续写”“修复本章”。文档中的 `/一键开书` 等名称是工作流标签，不是 Codex 内建斜杠命令。
+新手链路：`$novel-beginner-mode 开启 -> $novel-start -> $novel-continue -> $novel-repair（仅门禁失败时）`。
+“完整命令参考”中的 30 个工作流标签均有独立 Codex 入口，完整映射见 `references/codex-command-map.md`；实际安装清单见 `TOOL_COMPAT.json`。
+文档中的 `/一键开书` 等名称是跨工具工作流标签，不是 Codex 内建斜杠命令。
 TXT
       ;;
     claude-code)
@@ -252,11 +277,13 @@ write_manifest() {
   local recommended_prewrite='["/继续写（内部已包含条件触发检索）"]'
   local recommended_postwrite='["/继续写（内部已包含门禁与索引更新）"]'
   local recommended_beginner_flow='["/新手模式 开启", "/一键开书", "/继续写", "/修复本章（仅失败时）"]'
+  local chapter_release_pipeline='["/更新记忆", "/检查一致性", "/风格校准", "/校稿", "/门禁检查"]'
   if [[ "$TOOL" == "codex" ]]; then
-    codex_entries='["novel-start", "novel-continue", "novel-repair"]'
+    codex_entries="$(codex_entry_names_json)"
     recommended_prewrite='["$novel-continue（内部已包含条件触发检索）"]'
     recommended_postwrite='["$novel-continue（内部已包含门禁与索引更新）"]'
-    recommended_beginner_flow='["$novel-start", "$novel-continue", "$novel-repair（仅失败时）"]'
+    recommended_beginner_flow='["$novel-beginner-mode 开启", "$novel-start", "$novel-continue", "$novel-repair（仅失败时）"]'
+    chapter_release_pipeline='["$novel-update-memory", "$novel-check-consistency", "$novel-calibrate-style", "$novel-copyedit", "$novel-gate-check"]'
   fi
   cat > "$DEST/TOOL_COMPAT.json" <<JSON
 {
@@ -268,13 +295,7 @@ write_manifest() {
     "novel-creator.json"
   ],
   "codex_entry_skills": $codex_entries,
-  "chapter_release_pipeline": [
-    "/更新记忆",
-    "/检查一致性",
-    "/风格校准",
-    "/校稿",
-    "/门禁检查"
-  ],
+  "chapter_release_pipeline": $chapter_release_pipeline,
   "recommended_prewrite": $recommended_prewrite,
   "recommended_postwrite": $recommended_postwrite,
   "recommended_beginner_flow": $recommended_beginner_flow

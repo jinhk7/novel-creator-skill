@@ -1,0 +1,4 @@
+interface:
+  display_name: "风格校准"
+  short_description: "对照目标风格档案检测章节文风偏移，并给出可执行的校准建议"
+  default_prompt: "Use $novel-calibrate-style to detect and correct style drift in a novel chapter."

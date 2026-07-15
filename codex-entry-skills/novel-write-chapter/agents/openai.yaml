@@ -1,0 +1,4 @@
+interface:
+  display_name: "写作"
+  short_description: "根据当前大纲生成单章草稿，并完成记忆、一致性、风格与门禁闭环"
+  default_prompt: "Use $novel-write-chapter to draft one chapter and complete the required release checks."

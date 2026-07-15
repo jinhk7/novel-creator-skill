@@ -1,0 +1,4 @@
+interface:
+  display_name: "检查一致性"
+  short_description: "检查章节与设定、人物状态、时间线、伏笔和前文事实之间的冲突"
+  default_prompt: "Use $novel-check-consistency to inspect plot, setting, character, and timeline consistency."

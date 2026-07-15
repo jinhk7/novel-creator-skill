@@ -2,13 +2,13 @@
 
 > 从 SKILL.md v8.0 第10节抽取，详细用法参考本文档。
 
-> 能力状态：`[部分实现]`。调度框架、断点续写、进度报告已就绪。端到端全自动执行依赖知识图谱、大纲锚点等规划中机制的补全。
+> 能力状态：`[部分实现]`。状态机、断点续写、进度报告已就绪；`run` 只返回 `next_action`，实际调研、开书和逐章写作必须由 Codex 等宿主 Agent 继续执行并回写进度。
 
 ## 概述
 
 `/一键写书 简介="..." [目标字数=200万] [调研深度=standard]`
 
-用户提供简介和目标字数后，系统按调度框架自动编排写作流程。当前版本需要在关键节点（如卷间过渡、门禁反复失败时）进行人工确认；规划中的增强机制就位后可支撑完全无人干预的端到端执行。
+用户提供简介和目标字数后，`$novel-auto-write` 等宿主入口按状态机持续消费 `next_action`，编排写作流程。当前版本需要在关键节点（如卷间过渡、门禁反复失败时）进行人工确认；单独运行 Python 状态机不会自动调用联网搜索或写作 Agent。
 
 ## 执行流程
 
@@ -35,7 +35,7 @@
 python3 scripts/auto_novel_writer.py plan \
   --synopsis "<简介>" --target-chars 2000000 --genre <题材> --research-depth standard
 
-# 启动全自动写作
+# 初始化或恢复状态，并返回下一动作（不自行执行该动作）
 python3 scripts/auto_novel_writer.py run \
   --project-root <目录> --synopsis "<简介>" --target-chars 2000000
 
@@ -46,6 +46,8 @@ python3 scripts/auto_novel_writer.py report --project-root <目录>
 python3 scripts/auto_novel_writer.py progress \
   --project-root <目录> --chapter 15 --chars-added 3500 --gate-passed
 ```
+
+宿主 Agent 必须检查每次 `run` 返回的 `next_action`，真实完成其中的命令后再调用 `progress`；只有状态到达 `complete` 且章节文件与门禁产物齐全，才能报告全书完成。
 
 ## 支持的 LLM
 

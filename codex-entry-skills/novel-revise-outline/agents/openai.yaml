@@ -1,0 +1,4 @@
+interface:
+  display_name: "改纲续写"
+  short_description: "中途修改后续大纲，生成影响报告并级联更新状态后恢复续写"
+  default_prompt: "Use $novel-revise-outline to revise the future outline and safely resume writing."

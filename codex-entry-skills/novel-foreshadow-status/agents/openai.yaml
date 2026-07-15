@@ -1,0 +1,4 @@
+interface:
+  display_name: "伏笔状态"
+  short_description: "汇总伏笔的埋设、推进、回收与超期状态，并定位关联章节"
+  default_prompt: "Use $novel-foreshadow-status to summarize planted, advanced, resolved, and overdue foreshadowing."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "一键写书"
+  short_description: "启动全自动长篇写作调度，按计划持续生成章节并执行质量控制"
+  default_prompt: "Use $novel-auto-write to run the automated long-form novel writing scheduler."

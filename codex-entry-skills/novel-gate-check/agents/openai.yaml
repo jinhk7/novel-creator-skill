@@ -1,0 +1,4 @@
+interface:
+  display_name: "门禁检查"
+  short_description: "对指定章节运行发布门禁，输出结构化结果并阻断不合格章节推进"
+  default_prompt: "Use $novel-gate-check to run the chapter release gate and report blocking failures."

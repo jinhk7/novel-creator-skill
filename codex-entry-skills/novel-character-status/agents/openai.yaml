@@ -1,0 +1,4 @@
+interface:
+  display_name: "角色状态"
+  short_description: "汇总指定角色当前状态、关系、位置、目标与最近相关事件"
+  default_prompt: "Use $novel-character-status to summarize the current state of a novel character."
